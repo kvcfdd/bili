@@ -1,0 +1,35 @@
+# 首次启动时会复制为 config/config.yaml，之后修改 config/config.yaml 即可
+
+push:
+  # 是否启用定时动态推送
+  enable: false
+  # 检查周期，cron 表达式
+  cron: "*/15 * * * *"
+  # 每个 UP 每次检查最多获取多少条动态用于比对
+  fetchLimit: 10
+  # 单次检查每个订阅最多推送几条新动态，避免刷屏
+  maxPerCheck: 5
+  # 每个聊天最多订阅多少个 UP
+  maxSubscriptionsPerChat: 10
+  # 只推送最近多少秒内发布的动态，避免 Bot 离线后补推过旧内容
+  maxAge: 21600
+  # 动态正文最多保留多少字符
+  contentLimit: 500
+  # 每条动态最多附带几张图片（0-9）
+  imageLimit: 5
+  # 相邻 UP 请求之间的随机间隔（毫秒）
+  requestDelayMin: 2000
+  requestDelayMax: 5000
+  # 单个 UP 获取失败或返回空列表时的重试次数（0-3）
+  fetchRetries: 1
+
+video:
+  # 下载清晰度：16=360P，32=480P，64=720P，80=1080P
+  # 实际可用清晰度取决于 B 站账号登录状态和视频本身
+  quality: 80
+  # 单个视频文件大小上限（MB）
+  maxSizeMB: 50
+  # 下载与合并超时（毫秒）
+  timeout: 180000
+  # 同时进行的视频下载任务数
+  maxConcurrent: 1
