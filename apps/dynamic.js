@@ -1,4 +1,4 @@
-import { getConfig } from "../lib/config.js"
+import { getConfig, isPushEnabled } from "../lib/config.js"
 import { loadSubscriptions } from "../lib/subscriptions.js"
 import { runDynamicPush, formatPushStats } from "../lib/push.js"
 import { canManageChat } from "../lib/permissions.js"
@@ -57,7 +57,7 @@ export class BiliDynamic extends plugin {
   constructor() {
     const config = getConfig()
     const push = config.push || {}
-    const enabled = !(push.enable === false || push.enable === 0 || ["0", "false", "off"].includes(String(push.enable).trim().toLowerCase()))
+    const enabled = isPushEnabled(push.enable)
     const task = enabled ? [{ name: "bili动态推送", cron: normalizeCron(push.cron), fnc: scheduledPush, log: false }] : []
     super({
       name: "bili-动态推送",

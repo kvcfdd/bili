@@ -1,6 +1,7 @@
 import { getConfig } from "../../lib/config.js"
 import { fetchVideoInfo, fetchPlayUrl } from "../../lib/dynamics.js"
-import { resolveVideoInput, estimateVideoDownload, downloadVideo, errorText } from "../../lib/video.js"
+import { biliErrorText, errorText } from "../../lib/errors.js"
+import { resolveVideoInput, estimateVideoDownload, downloadVideo } from "../../lib/video.js"
 import { truncate, formatSize } from "../../lib/format.js"
 
 /** 小于该体积时同步等待下载完成，避免 Agent 回复先于视频 */
@@ -21,7 +22,7 @@ function videoErrorText(err, maxSizeMB) {
     const estimated = err.estimatedBytes ? formatSize(err.estimatedBytes) : "未知"
     return `视频过大：预计 ${estimated}，当前上限 ${maxSizeMB} MB。可调大 config/config.yaml 中的 video.maxSizeMB，或换更短的视频。`
   }
-  return `视频处理失败：${errorText(err)}`
+  return `视频处理失败：${errorText(err, "下载超时")}`
 }
 
 async function sendVideoMessage(event, result) {
@@ -35,7 +36,7 @@ async function downloadAndSend(event, video, play, config, maxSizeMB) {
     await sendVideoMessage(event, result)
   } catch (err) {
     await safeReply(event, videoErrorText(err, maxSizeMB))
-    logger.warn(`[bili-plugin] 视频工具后台下载失败：${errorText(err)}`)
+    logger.warn(`[bili-plugin] 视频工具后台下载失败：${errorText(err, "下载超时")}`)
   } finally {
     activeDownloads--
   }
@@ -72,14 +73,14 @@ export default {
       const info = await fetchVideoInfo(bvid)
       if (!info.ok) {
         if (info.code === -404) return { text: "视频不存在或已删除。" }
-        return { text: `获取视频信息失败：${info.message || info.code}。可以稍后重试。` }
+        return { text: `获取视频信息失败：${biliErrorText(info.code, info.message, "请稍后重试")}` }
       }
       const video = info.data
       if (!video.cid) return { text: "未获取到视频分 P 信息，无法下载。" }
 
       const qn = Math.min(Math.max(Number(config.video?.quality) || 80, 16), 127)
       const play = await fetchPlayUrl(video.bvid, video.cid, qn)
-      if (!play.ok) return { text: `获取播放地址失败：${play.message || play.code}。可以稍后重试。` }
+      if (!play.ok) return { text: `获取播放地址失败：${biliErrorText(play.code, play.message, "请稍后重试")}` }
 
       const estimate = estimateVideoDownload(play, video, config)
       if (estimate.estimatedBytes > 0 && estimate.estimatedBytes <= SYNC_MAX_BYTES) {

@@ -1,4 +1,5 @@
 import { searchVideos } from "../../lib/dynamics.js"
+import { biliErrorText } from "../../lib/errors.js"
 import { formatCount, truncate } from "../../lib/format.js"
 
 const DEFAULT_LIMIT = 5
@@ -27,7 +28,7 @@ export default {
 
     const limit = Math.min(Math.max(Number(args?.limit) || DEFAULT_LIMIT, 1), MAX_LIMIT)
     const result = await searchVideos(keyword, limit)
-    if (!result.ok) return { text: `搜索视频失败：${result.message || result.code}。可以稍后重试，或让用户先发送 #bili登录。` }
+    if (!result.ok) return { text: `搜索视频失败：${biliErrorText(result.code, result.message, "请稍后重试")}` }
     if (!result.videos.length) return { text: `没有找到「${keyword}」相关的 B 站视频。` }
 
     const lines = [`搜索「${keyword}」找到以下 B 站视频：`]

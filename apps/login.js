@@ -2,6 +2,8 @@ import QRCode from "qrcode"
 import { QR_STATUS } from "../lib/constants.js"
 import { generateLoginQr, pollLoginQr, fetchNav, logoutAccount, extractLoginCookies } from "../lib/bili-api.js"
 import { loadAccount, saveAccount, clearAccount } from "../lib/account.js"
+import { refreshAccountIfNeeded, resetRefreshState } from "../lib/account-refresh.js"
+import { biliErrorText, errorText, isBiliLoginError } from "../lib/errors.js"
 
 /** 当前正在进行的扫码登录，同一时间只保留一个 */
 let currentSession = null
@@ -17,12 +19,6 @@ function sleep(ms) {
     const timer = setTimeout(resolve, ms)
     timer.unref?.()
   })
-}
-
-function errorText(err) {
-  if (!err) return "未知错误"
-  if (err.name === "TimeoutError" || err.name === "AbortError") return "请求超时"
-  return String(err.message || err).slice(0, 120)
 }
 
 async function safeReply(e, message) {
@@ -131,6 +127,7 @@ export class BiliLogin extends plugin {
     }
 
     clearAccount()
+    resetRefreshState()
     if (currentSession) finishSession(currentSession, e, null)
 
     if (result?.ok) await safeReply(e, `已退出 B 站登录并清除本地 Cookie：${name}`)
@@ -139,7 +136,7 @@ export class BiliLogin extends plugin {
     logger.mark("[bili-plugin] 已清除 B 站登录 Cookie")
   }
 
-  /** 查看登录状态 */
+  /** 查看登录状态；Cookie 失效时先尝试自动续期一次 */
   async status(e) {
     const account = loadAccount()
     if (!account) {
@@ -150,10 +147,26 @@ export class BiliLogin extends plugin {
     const loginTime = account.loginAt ? new Date(account.loginAt).toLocaleString("zh-CN", { hour12: false }) : "未知"
     let nav = null
     let navError = ""
+    let refreshError = ""
     try {
       nav = await fetchNav(account.cookies)
     } catch (err) {
       navError = errorText(err)
+    }
+
+    if (nav && !nav.ok && isBiliLoginError(nav.code) && account.refreshToken) {
+      const refreshed = await refreshAccountIfNeeded()
+      if (refreshed.ok && refreshed.refreshed) {
+        Object.assign(account, refreshed.account)
+        try {
+          nav = await fetchNav(account.cookies)
+        } catch (err) {
+          navError = errorText(err)
+          nav = null
+        }
+      } else if (!refreshed.ok) {
+        refreshError = refreshed.message
+      }
     }
 
     if (nav?.ok) {
@@ -167,13 +180,20 @@ export class BiliLogin extends plugin {
         logger.warn(`[bili-plugin] 更新账号缓存失败：${errorText(err)}`)
       }
       const lines = ["B 站登录状态：正常", `昵称：${account.uname || "未知"}`, `UID：${account.uid || "未知"}`, `等级：LV${account.level || 0}`, `登录时间：${loginTime}`]
+      lines.push(`续期令牌：${account.refreshToken ? "已保存" : "缺失（无法自动续期）"}`)
+      if (account.lastRefreshAt) lines.push(`最近续期：${new Date(account.lastRefreshAt).toLocaleString("zh-CN", { hour12: false })}`)
       await safeReply(e, lines.join("\n"))
       return
     }
 
     if (nav && !nav.ok) {
-      if (nav.code === -101) await safeReply(e, `B 站登录状态：已失效\n登录时间：${loginTime}\n请发送 #bili登录 重新扫码`)
-      else await safeReply(e, `B 站登录状态：无法确认\n接口返回：${nav.message || nav.code}\n登录时间：${loginTime}`)
+      const hint = nav.hint || biliErrorText(nav.code, nav.message)
+      if (isBiliLoginError(nav.code)) {
+        const extra = refreshError ? `\n自动续期失败：${refreshError}` : ""
+        await safeReply(e, `B 站登录状态：已失效\n登录时间：${loginTime}\n${hint}${extra}`)
+      } else {
+        await safeReply(e, `B 站登录状态：无法确认\n${hint}\n登录时间：${loginTime}`)
+      }
       return
     }
 
@@ -277,6 +297,7 @@ async function handleLoginSuccess(e, session, result) {
     return
   }
 
+  resetRefreshState()
   finishSession(session, e, null)
   const lines = ["B 站登录成功，Cookie 已保存"]
   if (account.uname || account.uid) lines.push(`账号：${account.uname || "未知"}（UID ${account.uid || "未知"}）`)
