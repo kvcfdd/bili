@@ -14,8 +14,8 @@ function normalizeCron(value) {
   const text = String(value || "").trim()
   const parts = text.split(/\s+/).filter(Boolean)
   if ((parts.length === 5 || parts.length === 6) && /^[\d*/,\-\s]+$/.test(text)) return text
-  if (text) logger.warn(`[bili-plugin] push.cron 格式无效：${text}，已使用默认值 */15 * * * *`)
-  return "*/15 * * * *"
+  if (text) logger.warn(`[bili-plugin] push.cron 格式无效：${text}，已使用默认值 2,22,42 * * * *`)
+  return "2,22,42 * * * *"
 }
 
 async function scheduledPush() {
