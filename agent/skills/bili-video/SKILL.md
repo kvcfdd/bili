@@ -8,5 +8,4 @@ allowed-tools: bili_search_videos bili_send_video
 
 - 搜索：调用 `bili_search_videos(keyword, limit)`，展示标题、UP、BV、时长、链接。
 - 发送：调用 `bili_send_video(video)`，只传 BV 号、av 号或视频链接。
-- 用户按搜索结果序号选择时，取对应结果的 BV 号，不要把序号传给发送工具。
-- 工具预计不超过 20 MB 时同步等待，超过则后台发送；工具返回成功后才能说已发送。
+- 用户按搜索结果序号选择时，取对应结果的 BV 号。

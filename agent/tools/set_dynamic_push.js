@@ -3,7 +3,7 @@ import { parseBiliUid, addChatSubscription, removeChatSubscription } from "../..
 
 export default {
   name: "bili_set_dynamic_push",
-  description: "按 UID 开启或关闭当前bot在当前聊天的 B 站动态推送：enabled=true 订阅该 UP，false 取消订阅。UID 可通过 bili_query_account 或 bili_list_dynamic_subs 获取。",
+  description: "按 UID 开启或关闭在当前聊天的 B 站动态推送：enabled=true 订阅该 UP，false 取消订阅。UID 可通过 bili_query_account 或 bili_list_dynamic_subs 获取。",
   parameters: {
     type: "object",
     properties: {

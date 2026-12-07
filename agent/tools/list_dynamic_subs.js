@@ -2,7 +2,7 @@ import { listChatSubscriptions } from "../../lib/dynamic-subscription.js"
 
 export default {
   name: "bili_list_dynamic_subs",
-  description: "列出当前bot在当前聊天已订阅的 B 站 UP 动态推送，返回 UP 名称和 UID；用于判断开启或关闭哪个 UP 的推送。",
+  description: "列出当前聊天已订阅的 B 站 UP 动态推送；用于判断开启或关闭哪个 UP 的推送。",
   parameters: {
     type: "object",
     properties: {},

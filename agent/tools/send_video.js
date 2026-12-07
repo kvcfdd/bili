@@ -44,7 +44,7 @@ async function downloadAndSend(event, video, play, config, maxSizeMB) {
 
 export default {
   name: "bili_send_video",
-  description: "下载 B 站视频并发送到当前聊天。传 BV/av/链接；小于 20MB 时等待发送完成，较大视频后台发送，失败会在聊天中提示。",
+  description: "下载 B 站视频并发送到当前聊天。传 BV/av/链接。",
   parameters: {
     type: "object",
     properties: {
@@ -91,8 +91,7 @@ export default {
 
       void downloadAndSend(event, video, play, config, maxSizeMB)
       handedOff = true
-      const size = estimate.estimatedBytes ? `约 ${formatSize(estimate.estimatedBytes)}，` : ""
-      return { text: `视频${size}超过 20 MB 或无法预估大小，已转入后台下载，完成后会发送到当前聊天。` }
+      return { text: `视频已转入后台下载，完成后会发送到当前聊天。` }
     } catch (err) {
       return { text: videoErrorText(err, maxSizeMB) }
     } finally {

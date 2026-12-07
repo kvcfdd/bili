@@ -1,6 +1,6 @@
 ---
 name: bili-dynamics
-description: 查看或修改当前bot + 当前聊天的B站UP主动态推送。需要增加或删除当前聊天的B站UP主动态推送时使用。
+description: 查看或修改当前聊天的B站UP主动态推送。需要增加或删除当前聊天的B站UP主动态推送时使用。
 allowed-tools: bili_list_dynamic_subs bili_query_account bili_set_dynamic_push
 ---
 
