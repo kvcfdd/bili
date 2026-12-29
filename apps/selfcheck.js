@@ -187,6 +187,7 @@ function configSection() {
   const info = configInfo()
   const lines = [`配置文件：${info.userConfig.exists ? `已生成（${formatSize(info.userConfig.size)}）` : "未生成，使用默认值"}`]
   lines.push(`定时推送：${isPushEnabled(config.push?.enable) ? "开启" : "关闭"} / cron ${config.push?.cron || "默认"}（修改后需重启生效）`)
+  lines.push(`动态宫格拼图：${isPushEnabled(config.push?.imageGrid) ? "开启" : "关闭"}`)
   lines.push(`视频下载：上限 ${config.video?.maxSizeMB || 50} MB / 并发 ${config.video?.maxConcurrent || 1}`)
   return lines
 }

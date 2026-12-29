@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: #ffffff;
+      }
+      #container {
+        display: grid;
+        grid-template-columns: repeat({{columns}}, {{cellSize}}px);
+        width: {{width}}px;
+        height: {{height}}px;
+        line-height: 0;
+        background: #ffffff;
+      }
+      #container img {
+        display: block;
+        width: {{cellSize}}px;
+        height: {{cellSize}}px;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 任一图片解码失败时隐藏整个容器，让宿主放弃截图并回退原图。 -->
+    <div id="container">{{each images}}<img src="{{@$value}}" alt="" onerror="this.parentElement.style.display = 'none'" />{{/each}}</div>
+  </body>
+</html>

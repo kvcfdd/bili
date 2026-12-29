@@ -17,6 +17,8 @@ push:
   contentLimit: 500
   # 每条动态最多附带几张图片（0-9）
   imageLimit: 5
+  # 九宫格展示
+  imageGrid: false
   # 相邻 UP 请求之间的随机间隔（毫秒）
   requestDelayMin: 2000
   requestDelayMax: 5000
